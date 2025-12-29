@@ -1,0 +1,31 @@
+/* qcom battery gauge, svooc-80w, pps, no-ufcs */
+#include "oplus-chg-whoopass-common.dtsi"
+#include "oplus-chg-ext_gauge.dtsi"
+
+&oplus_cpa {
+	oplus,protocol_list = <CHG_PROTOCOL_VOOC 80
+			       CHG_PROTOCOL_PPS  55
+			       CHG_PROTOCOL_PD   18
+			       CHG_PROTOCOL_QC   18>;
+	oplus,default_protocol_list = <CHG_PROTOCOL_VOOC
+				       CHG_PROTOCOL_PPS
+				       CHG_PROTOCOL_PD>;
+};
+
+&oplus_sc8547d {
+	oplus_spec,external_gauge_support;
+};
+
+&oplus_chg_comm {
+	oplus_spec,batt_full_time = <60>;
+	oplus_spec,batt_full_low_soc = <99>;
+	oplus_spec,batt_full_low_soc_time = <600>;
+	oplus_spec,smooth_strategy_name = "bs";
+	smooth_strategy {
+		oplus_spec,reserve_table_centipercent =
+			/* start(%) end(%) dischg_reserve(0.01%) full_reserve(0.01%) chg_reserve(0.01%) chg_split(%) */
+			<0   20  0   0   200 100>,
+			<21  99  200 0   200 100>,
+			<100 100 200 0   200 100>;
+	};
+};
