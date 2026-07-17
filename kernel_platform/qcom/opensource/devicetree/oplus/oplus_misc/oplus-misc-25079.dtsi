@@ -1,0 +1,48 @@
+&soc {
+	feedback_fb: feedback_fb {
+		compatible = "oplus,haptic-feedback";
+	};
+};
+
+&pm7550ba_vib {
+	status = "disabled";
+};
+
+&tlmm {
+	aw_haptics: aw_haptics {
+		aw_irq_gpio_default: aw_irq_gpio_default {
+			mux {
+				pins = "gpio128";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio128";
+				drive-strength = <2>;
+				input-enable;
+				bias-pull-up;
+			};
+		};
+	};
+};
+
+&qupv3_se15_i2c {
+	qcom,clk-freq-out = <1000000>;
+	status = "ok";
+// SIH6887 Haptic
+	sih_haptic_688x@6B {
+		compatible = "oplus,sih_haptic";
+		reg = <0x6B>;
+		reset-gpio = <&tlmm 147 0x0>;
+		irq-gpio = <&tlmm 128 0x0>;
+		qcom,device_id = <809>;
+		lra_name = "0809";
+		pinctrl-names = "default";
+		pinctrl-0 = <&aw_irq_gpio_default>;
+		sih688x_boost_voltage = <91>; /* 8.8v */
+		sih688x_vmax = /bits/ 8 < 60 60 60 60 60 60 60 60 62 66 70 74 79 83 86 90 91 >;
+		sih688x_gain = /bits/ 8 < 0x40 0x49 0x51 0x5A 0x62 0x6B 0x73 0x7C 0x80 0x80 0x80 0x80 0x80 0x80 0x80 0x80 0x80 >;
+		oplus,livetap_support;
+		status = "okay";
+	};
+};

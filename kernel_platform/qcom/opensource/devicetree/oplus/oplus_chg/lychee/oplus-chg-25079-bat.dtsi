@@ -1,0 +1,178 @@
+&soc {
+	oplus_mms_gauge: oplus,mms_gauge {
+		compatible = "oplus,mms_gauge";
+		oplus,gauge_ic = <&oplus_virtual_gauge>;
+		oplus,voocphy_ic = <&oplus_virtual_vphy>;
+		oplus,topic-update-interval = <5000>;
+		oplus,support_subboard_ntc;
+	};
+
+	oplus_virtual_gauge: oplus,virtual_gauge {
+		compatible = "oplus,virtual_gauge";
+		oplus,gauge_ic = <&oplus_adsp_gauge &maxim_encryption_gauge>;
+		oplus,gauge_ic_index = <0 1>;
+		oplus,gauge_ic_func_group = <&adsp_gauge_groups &maxim_encryption_gauge_groups>;
+		oplus,batt_capacity_mah = <6500>;
+		oplus,ic_type = <OPLUS_CHG_IC_VIRTUAL_GAUGE>;
+		oplus,ic_index = <0>;
+	};
+	
+	/* domestic support battery health */
+	oplus_smart_charge: oplus,smart_charge {
+		compatible = "oplus,smart_charge";
+		oplus,smart_chg_soh_support;
+		oplus,batt_sn_support;
+	};
+};
+
+&oplus_chg_core {
+	oplus-gauge {
+		adsp_gauge_groups: oplus,oplus_adsp_gauge_groups {
+			functions = <
+				OPLUS_IC_FUNC_INIT
+				OPLUS_IC_FUNC_EXIT
+				OPLUS_IC_FUNC_REG_DUMP
+				OPLUS_IC_FUNC_SMT_TEST
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_VOL
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_MAX
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_MIN
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_CURR
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_TEMP
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_SOC
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_FCC
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_CC
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_RM
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_SOH
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_AUTH
+				OPLUS_IC_FUNC_GAUGE_SET_BATT_FULL
+				OPLUS_IC_FUNC_GAUGE_UPDATE_DOD0
+				OPLUS_IC_FUNC_GAUGE_UPDATE_SOC_SMOOTH
+				OPLUS_IC_FUNC_GAUGE_GET_CB_STATUS
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_NUM
+				OPLUS_IC_FUNC_GAUGE_GET_DEVICE_TYPE
+				OPLUS_IC_FUNC_GAUGE_GET_DEVICE_TYPE_FOR_VOOC
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_FCC
+				OPLUS_IC_FUNC_GAUGE_UPDATE
+				OPLUS_IC_FUNC_GAUGE_IS_SUSPEND
+				OPLUS_IC_FUNC_GAUGE_GET_SUBBOARD_TEMP
+				OPLUS_IC_FUNC_GAUGE_GET_BCC_PARMS
+				OPLUS_IC_FUNC_GAUGE_GET_DEVICE_TYPE_FOR_BCC
+				OPLUS_IC_FUNC_GAUGE_GET_DOD0
+				OPLUS_IC_FUNC_GAUGE_GET_DOD0_PASSED_Q
+				OPLUS_IC_FUNC_GAUGE_GET_QMAX
+				OPLUS_IC_FUNC_GAUGE_GET_QMAX_PASSED_Q
+				OPLUS_IC_FUNC_GAUGE_GET_DEC_FG_TYPE
+				OPLUS_IC_FUNC_GAUGE_GET_DEC_CV_SOH
+				OPLUS_IC_FUNC_GAUGE_SET_VCT
+				OPLUS_IC_FUNC_GAUGE_GET_VCT
+			>;
+			virqs = <
+				OPLUS_IC_VIRQ_ERR
+				OPLUS_IC_VIRQ_OFFLINE
+				OPLUS_IC_VIRQ_RESUME
+			>;
+		};
+
+		maxim_encryption_gauge_groups: oplus,maxim_encryption_gauge_groups {
+			functions = <
+				OPLUS_IC_FUNC_INIT
+				OPLUS_IC_FUNC_EXIT
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_HMAC
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_HISTSOH_DATA
+				OPLUS_IC_FUNC_GAUGE_SET_BATT_HISTSOH_DATA
+				OPLUS_IC_FUNC_GAUGE_GET_BATT_IC_SN
+			>;
+			virqs = <
+				OPLUS_IC_VIRQ_ERR
+			>;
+		};
+	};
+};
+
+&oplus_chg_comm {
+	oplus_spec,dec_step = <20>;
+	oplus_spec,dec-vol-cc-full-thr = <0 400 600 800 1000 1200>;
+	oplus_spec,dec-vol-fv-full-mv = <0 20 20 40 40 40>;
+	oplus_spec,vbat_uv_thr_mv = <3300>;
+	oplus_spec,vbat_charging_uv_thr_mv = <3200>;
+
+	/*If use subboard NTC as battery temp, config it as 20, otherwise 0 */
+	oplus_spec,tbatt_power_off_cali_temp = <0>;
+	oplus,vooc_show_ui_soc_decimal;
+	oplus,ui_soc_decimal_speedmin = <20>;
+	oplus_spec,poweroff_high_batt_temp = <720>;
+	oplus_spec,poweroff_emergency_batt_temp = <770>;
+	oplus,gauge_stuck_jump_support;
+	oplus,gauge_stuck_threshold = <15>;
+	oplus,gauge_stuck_time = <50>;
+	oplus,smooth_switch;
+	oplus,reserve_chg_soc = <1>;
+	oplus,pm_power_off_with_hightemp;
+};
+
+&battery_charger {
+	oplus,batt_num = <1>;
+/* QCOM QBG full param, depend on adapter type and temp_region */
+	oplus,batt_full_method_new;
+	oplus,batt_full_temp = <(-100) 120 210 440>;
+	oplus,batt_full_para = <1351 1351 1351 1351      /* normal pd qc */
+				2351 2351 3351 1351      /* svooc */
+				2351 2351 3351 1351      /* oplus ufcs */
+				1351 2351 2351 1351      /* oplus pps */
+				1351 1351 1351 1351      /* third ufcs */
+				1351 1351 1351 1351      /* third pps */
+				1351 1351 1351 1351>;    /* ffc */
+				
+	oplus_adsp_gauge: oplus,adsp_gauge {
+		oplus,ic_type = <OPLUS_CHG_IC_GAUGE>;
+		oplus,ic_index = <0>;
+	};
+
+};
+
+&soc {
+	maxim_encryption_gauge: maxim_gauge {
+		status = "ok";
+		compatible = "oplus-maxim";
+		pinctrl-names = "maxim_active";
+		pinctrl-0 = <&maxim_active>;
+		support_encryption_in_kernel;
+		data-gpio = <&tlmm 34 0x00>;
+		gpio-addr-set-out = <0xf122000>;
+		gpio-addr-set-in = <0xf122000>;
+		gpio-addr-level_high = <0xf122004>;
+		gpio-addr-level_low = <0xf122004>;
+		gpio-addr-data-in = <0xf122004>;
+		gpio-addr-offset = <0x0>;
+
+		gpio-set-out-val = <0x1bc3>;
+		gpio-set-in-val = <0x19c3>;
+		gpio_level_high_val = <0x3>;
+		gpio_level_low_val = <0x0>;
+		maxim_trl_ndelay = <500>;
+
+		oplus,batt_info = /bits/ 8 <0x36 0x31 0x31 0x33 0x30 0x33 0x30 0x30 0x30 0x32 0x31 0x39
+					    0x36 0x31 0x31 0x33 0x30 0x33 0x30 0x30 0x30 0x32 0x32 0x31
+					    0x36 0x31 0x31 0x33 0x30 0x33 0x30 0x30 0x30 0x33 0x33 0x30
+					    0x36 0x31 0x31 0x33 0x30 0x33 0x30 0x30 0x30 0x33 0x33 0x31
+					    0x36 0x31 0x31 0x33 0x30 0x33 0x30 0x30 0x30 0x33 0x33 0x32>;
+
+		oplus,ic_type = <OPLUS_CHG_IC_GAUGE>;
+		oplus,ic_index = <1>;
+	};
+};
+
+&tlmm {
+	maxim_active: maxim_active {
+		mux {
+			pins = "gpio34";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio34";
+			bias-pull-up;
+			drive-strength = <16>;
+		};
+	};
+};

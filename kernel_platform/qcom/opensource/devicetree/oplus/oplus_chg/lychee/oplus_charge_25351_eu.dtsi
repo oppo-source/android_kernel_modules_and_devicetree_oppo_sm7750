@@ -1,0 +1,21 @@
+#include "../oplus-chg-8750.h.dtsi"
+#include <dt-bindings/iio/qcom,spmi-adc5-gen3-pm7550ba.h>
+#include <dt-bindings/iio/qcom,spmi-adc5-gen3-pmxr2230.h>
+#include <dt-bindings/iio/qcom,spmi-adc5-gen3-pmk8550.h>
+
+#include "oplus-chg-25351-eu-wired.dtsi"
+#include "oplus-chg-25351-eu-bat.dtsi"
+#include "oplus-chg-25351-dischg.dtsi"
+
+&soc {
+	oplus_cpa: oplus,cpa {
+		compatible = "oplus,cpa";
+		oplus,protocol_list = <CHG_PROTOCOL_VOOC 80
+				       CHG_PROTOCOL_PPS  55
+				       CHG_PROTOCOL_PD   18
+				       CHG_PROTOCOL_QC   18>;
+		oplus,default_protocol_list = <CHG_PROTOCOL_VOOC
+					       CHG_PROTOCOL_PPS
+					       CHG_PROTOCOL_PD>;
+	};
+};

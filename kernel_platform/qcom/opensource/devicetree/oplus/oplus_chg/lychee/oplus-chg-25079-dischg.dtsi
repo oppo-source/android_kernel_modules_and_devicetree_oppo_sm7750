@@ -1,0 +1,20 @@
+&qupv3_se13_2uart {
+	pinctrl-1 = <&qupv3_se13_2uart_sleep_backup>;
+	status = "okay";
+};
+
+&tlmm {
+	qupv3_se13_2uart_sleep_backup:qupv3_se13_2uart_sleep_backup {
+		mux {
+			pins = "gpio18", "gpio19";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio18", "gpio19";
+			drive-strength = <2>;
+			bias-disable;
+			input-enable;
+		};
+	};
+};

@@ -1,0 +1,26 @@
+&oplus_mm_config {
+  ram-8g {
+    ezreclaimd {
+      feature-enable;
+    };
+    kcompressed {
+      feature-enable;
+    };
+  };
+  ram-12g {
+    ezreclaimd {
+      feature-enable;
+    };
+    kcompressed {
+      feature-enable;
+    };
+  };
+  ram-16g {
+    ezreclaimd {
+      feature-enable;
+    };
+    kcompressed {
+      feature-enable;
+    };
+  };
+};

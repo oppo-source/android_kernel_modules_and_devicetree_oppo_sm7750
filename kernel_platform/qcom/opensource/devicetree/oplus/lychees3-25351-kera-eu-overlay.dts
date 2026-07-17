@@ -1,0 +1,162 @@
+/dts-v1/;
+/plugin/;
+#include <dt-bindings/oplus/hw-id.h>
+#include "region-id.h.dtsi"
+#include "../qcom/kera-mtp-qca6750-ufs3-overlay.dts"
+#include "oplus_cam/aw37004_c3.dtsi"
+#include "kera_overlay_common.dtsi"
+#include "whoopasss3_overlay_common.dtsi"
+#include "oplus_uff/oplus-uff-25351.dtsi"
+#include <dt-bindings/iio/qcom,spmi-adc5-gen3-pmxr2230.h>
+#include "sensor/lychee-sensor-25351.dtsi"
+#include "oplus_misc/oplus-misc-25351.dtsi"
+#include "oplus_nfc/lychee_s3_SN220E.dtsi"
+#include "tp/lychee-s3-oplus-tp-25351.dtsi"
+#include "oplus_chg/lychee/oplus_charge_25351_eu.dtsi"
+#include "mm/lychees3-25351-mm.dtsi"
+
+/ {
+    model = "Qualcomm Technologies, Inc. Kera MTP, Lychee-S3-eu";
+
+    oplus,project-id = <25351 25352 25353 25354 25355>;
+    oplus,region-id = <REGION_EU REGION_US>;
+    oplus,hw-id = <OPLUS_EVB1 OPLUS_T0 OPLUS_EVT1 OPLUS_DVT1 OPLUS_PVT1>;
+};
+
+&tlmm {
+  //#ifdef OPLUS_FEATURE_RF_CABLE_DETECT
+  rf_cable0_active: rf_cable0_active {
+    mux {
+      pins = "gpio184";
+      function = "gpio";
+    };
+    config {
+      pins = "gpio184";
+      drive-strength = <2>;
+      input-enable;
+      bias-pull-up;
+    };
+  };
+  //#endif /* OPLUS_FEATURE_RF_CABLE_DETECT */
+
+  //#ifdef OPLUS_FEATRUE_ESIM
+	esim_en_gpio: esim_en_gpio {
+		mux {
+			pins = "gpio47";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio47";
+			drive-strength = <2>;
+			input-enable;
+			bias-pull-down;
+		};
+	};
+
+	nfc_gpio0: nfc_gpio0{
+		mux {
+			pins = "gpio117";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio117";
+			drive-strength = <2>;
+			input-enable;
+			bias-pull-up;
+		};
+	};
+  //#endif /* OPLUS_FEATRUE_ESIM */
+};
+
+&soc {
+  //#ifdef OPLUS_FEATURE_RF_CABLE_DETECT
+  oplus_rf_cable {
+    compatible = "oplus,rf_cable";
+    interrupt-parent = <&tlmm>;
+    rf_cable_support_num = <1>;
+    rf,cable0-gpio = <&tlmm 184 0>;
+    rf,cable-support-timer = <0>;
+    pinctrl-names = "rf_cable_active";
+    pinctrl-0 = <&rf_cable0_active>;
+  };
+  //#endif /* OPLUS_FEATURE_RF_CABLE_DETECT */
+
+  //#ifdef OPLUS_FEATURE_ESIM
+  oplus-gpio {
+    compatible = "oplus,oplus-gpio";
+    pinctrl-names = "oplus_esim", "sim2_det_no_pull", "sim2_det_pull_high", "sim2_det_pull_low";
+    pinctrl-0 = <&esim_en_gpio &nfc_gpio0>;
+    pinctrl-1 = <&sim2_det_no_pull>;
+    pinctrl-2 = <&sim2_det_pull_high>;
+    pinctrl-3 = <&sim2_det_pull_low>;
+    oplus,oplus-esim-en = <&tlmm 47 0>;
+    oplus,oplus-nfc-gpio0 = <&tlmm 117 0>;
+    oplus,oplus-sim2-det = <&pm7550ba_gpios 2 0>;
+    oplus,uim-reset-pin = "modem_solution";
+  };
+  //#endif /*OPLUS_FEATURE_ESIM*/
+};
+
+&pm7550ba_gpios {
+    sim2_det_no_pull: sim2_det_no_pull {
+        pins = "gpio2";
+        function = "normal";
+        input-enable;
+        power-source = <0>;
+        bias-disable;
+    };
+
+    sim2_det_pull_high: sim2_det_pull_high {
+        pins = "gpio2";
+        function = "normal";
+        input-enable;
+        power-source = <0>;
+        bias-pull-up;
+    };
+
+    sim2_det_pull_low: sim2_det_pull_low {
+        pins = "gpio2";
+        function = "normal";
+        input-enable;
+        power-source = <0>;
+        bias-pull-down;
+    };
+};
+
+
+&pmk8550_vadc {
+	oled_ntc_therm {
+		reg = <PMXR2230_ADC5_GEN3_AMUX4_GPIO10_100K_PU>;
+		label = "oled_ntc_therm";
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+		qcom,adc-tm-type = <1>;
+	};
+
+};
+
+&thermal_zones {
+	oled_ntc_usr {
+		polling-delay-passive = <0>;
+		polling-delay = <0>;
+		thermal-sensors = <&pmk8550_vadc PMXR2230_ADC5_GEN3_AMUX4_GPIO10_100K_PU>;
+		trips {
+			active-config0 {
+				temperature = <125000>;
+				hysteresis = <1000>;
+				type = "passive";
+			};
+		};
+	};
+};
+
+&ufsphy_mem {
+	limit-tx-hs-gear = <4>;
+	limit-rx-hs-gear = <4>;
+};
+
+&ufshc_mem {
+	limit-tx-hs-gear = <4>;
+	limit-rx-hs-gear = <4>;
+};

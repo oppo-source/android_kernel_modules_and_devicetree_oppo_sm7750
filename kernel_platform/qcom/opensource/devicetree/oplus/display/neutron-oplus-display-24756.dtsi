@@ -1,0 +1,23 @@
+&apps_rsc_drv2 {
+	rpmh-regulator-ldob19 {
+		compatible = "qcom,rpmh-vrm-regulator";
+		qcom,resource-name = "ldob19";
+		qcom,regulator-type = "pmic5-ldo";
+		qcom,supported-modes =
+			<RPMH_REGULATOR_MODE_LPM
+			RPMH_REGULATOR_MODE_HPM>;
+		qcom,mode-threshold-currents = <0 10000>;
+		proxy-supply = <&L19B>;
+
+		L19B: pmxr2230_l19: vreg-pmxr2230-l19 {
+			regulator-name = "pmxr2230_l19";
+			qcom,set = <RPMH_REGULATOR_SET_ALL>;
+			regulator-min-microvolt = <2600000>;
+			regulator-max-microvolt = <3544000>;
+			qcom,init-voltage = <3000000>;
+			qcom,init-mode = <RPMH_REGULATOR_MODE_HPM>;
+			qcom,proxy-consumer-enable;
+			qcom,proxy-consumer-current = <10000>;
+		};
+	};
+};

@@ -1,0 +1,15 @@
+/dts-v1/;
+/plugin/;
+#include <dt-bindings/oplus/hw-id.h>
+#include "../display/kera-sde-display-mtp-overlay.dts"
+#include "kera-display-overlay-common.dtsi"
+#include "zenith-25691-display-kera-overlay.dtsi"
+/* #if defined(CONFIG_PXLW_IRIS) */
+#include "pxlw-zenith/pxlw-iris7p-common.dtsi"
+/* #endif */
+
+/ {
+	model = "Qualcomm Technologies Inc. Sun MTP,zenith-p";
+
+	oplus,project-id = <25691 25742 25743>;
+};

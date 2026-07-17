@@ -1,0 +1,121 @@
+&qupv3_se13_2uart {
+	pinctrl-1 = <&qupv3_se13_2uart_sleep_backup>;
+	status = "okay";
+};
+
+&tlmm {
+	qupv3_se13_2uart_sleep_backup:qupv3_se13_2uart_sleep_backup {
+		mux {
+			pins = "gpio18", "gpio19";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio18", "gpio19";
+			drive-strength = <2>;
+			bias-disable;
+			input-enable;
+		};
+	};
+};
+
+&pm7550ba_eusb2_repeater {
+	qcom,param-override-seq = <0x00 0x50 0x0f 0x51 0x01 0x52 0x07 0x53 0x02 0x54 0x03 0x55 0x00 0x56 0x07 0x57>;
+	qcom,host-param-override-seq = <0x00 0x50 0x07 0x51 0x01 0x52 0x07 0x53 0x02 0x54 0x03 0x55 0x00 0x56 0x05 0x57>;
+};
+
+&soc {
+	usb_nop_phy: usb_nop_phy {
+		compatible = "usb-nop-xceiv";
+	};
+};
+
+&usb0 {
+	dwc3@a600000 {
+		usb-phy = <&eusb2_phy0>, <&usb_nop_phy>;
+		maximum-speed = "high-speed";
+		dr_mode = "otg";
+		snps,usb2-lpm-disable;
+		snps,usb2-gadget-lpm-disable;
+	};
+};
+
+&usb_qmp_dp_phy {
+	pinctrl-names = "default";
+	pinctrl-0 = <&usb3phy_portselect_default>;
+	status = "disabled";
+};
+
+&battery_charger {
+	qcom,otg_boost_src = <0>; /* 0:plat_pmic 1:external */
+};
+
+&pm7550ba_bcl {
+	bcl,support_track;
+};
+
+&pmxr2230_bcl {
+	bcl,support_track;
+};
+
+&pm7550ba_vib {
+	status = "disabled";
+};
+
+&qupv3_se3_i2c_pins {
+	qupv3_se3_i2c_sda_active: qupv3_se3_i2c_sda_active {
+		mux {
+			pins = "gpio44";
+			function = "qup1_se3_l0";
+		};
+
+		config {
+			pins = "gpio44";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+
+	qupv3_se3_i2c_scl_active: qupv3_se3_i2c_scl_active {
+		mux {
+			pins = "gpio45";
+			function = "qup1_se3_l1";
+		};
+
+		config {
+			pins = "gpio45";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+
+	qupv3_se3_i2c_sleep: qupv3_se3_i2c_sleep {
+		mux {
+			pins = "gpio44", "gpio45";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio44", "gpio45";
+			drive-strength = <2>;
+		};
+	};
+};
+
+&qupv3_se3_i2c {
+	status = "okay";
+	qcom,clk-freq-out = <400000>;
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&qupv3_se3_i2c_sda_active>, <&qupv3_se3_i2c_scl_active>;
+	pinctrl-1 = <&qupv3_se3_i2c_sleep>;
+
+	byb_hl7603: byb-hl7603@75 {
+		status = "okay";
+		compatible = "oplus,byb-hl7603";
+		reg = <0x75>;
+		oplus,ic_type = <OPLUS_CHG_IC_BOOST>;
+		oplus,ic_index = <0>;
+		oplus,vout-mv = <3700>;
+		oplus,ilim-ma = <6000>;
+	};
+};
